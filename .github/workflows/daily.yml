@@ -27,7 +27,7 @@ jobs:
 
       - name: Commit and push updated JSON
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "bot@example.com"
           git config --local user.name "github-actions[bot]"
           git add daily-picks.json
           git commit -m "Update daily picks" || exit 0
