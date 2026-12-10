@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>___ of the Day</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111; color: #f5f5f5; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { text-align: center; margin-bottom: 0.2rem; }
+    .date { text-align: center; color: #888; margin-bottom: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card { background: #1e1e1e; padding: 1.5rem; border-radius: 12px; border: 1px solid #333; }
+    .card h2 { margin-top: 0; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #4ea8de; }
+    .video-card { grid-column: 1 / -1; }
+    iframe { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; border: none; }
+    a { color: #4ea8de; }
+  </style>
+</head>
+<body>
+  <h1>Daily Randomizer</h1>
+  <p class="date" id="date">Loading today's picks...</p>
+
+  <div class="grid">
+    <div class="card video-card">
+      <h2>YouTube Video of the Day</h2>
+      <p id="yt-title"></p>
+      <iframe id="yt-player" allowfullscreen></iframe>
+    </div>
+
+    <div class="card">
+      <h2>Word of the Day</h2>
+      <h3 id="word"></h3>
+      <p id="definition"></p>
+    </div>
+
+    <div class="card">
+      <h2>Metal of the Day</h2>
+      <h3 id="metal"></h3>
+    </div>
+
+    <div class="card">
+      <h2>Town of the Day</h2>
+      <h3 id="town"></h3>
+    </div>
+
+    <div class="card">
+      <h2>GPS Coordinates of the Day</h2>
+      <h3 id="gps"></h3>
+      <a id="map-link" target="_blank">View on Google Maps →</a>
+    </div>
+  </div>
+
+  <script>
+    fetch('./daily-picks.json')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('date').textContent = `Picks for ${data.date}`;
+        document.getElementById('yt-title').textContent = data.youtube.title;
+        document.getElementById('yt-player').src = `https://youtube.com{data.youtube.id}`;
+        document.getElementById('word').textContent = data.word.word;
+        document.getElementById('definition').textContent = data.word.definition;
+        document.getElementById('metal').textContent = data.metal;
+        document.getElementById('town').textContent = data.town;
+        document.getElementById('gps').textContent = `${data.gps.lat}, ${data.gps.lng}`;
+        document.getElementById('map-link').href = `https://google.com{data.gps.lat},${data.gps.lng}`;
+      });
+  </script>
+</body>
+</html>
