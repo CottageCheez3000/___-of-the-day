@@ -16,25 +16,17 @@ const towns = [
 async function getRandomYouTubeVideo() {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {
-    return { id: "dQw4w9WgXcQ", title: "Fallback Video (Missing API Key)" };
+    return { id: "dQw4w9WgXcQ", title: "ERROR: YOUTUBE_API_KEY secret is empty" };
   }
 
-  // Common 2-letter pairs that always match millions of videos
-  const pairs = [
-    "th", "he", "in", "er", "an", "re", "on", "at", "en", "nd",
-    "ti", "es", "or", "te", "of", "ed", "is", "it", "al", "ar",
-    "st", "to", "nt", "ng", "se", "ha", "as", "ou", "io", "le",
-    "ve", "co", "me", "de", "hi", "ri", "ro", "ic", "ne", "ea",
-    "ra", "ce", "li", "ch", "ll", "be", "ma", "si", "om", "ur"
-  ];
-  const randomQuery = pairs[Math.floor(Math.random() * pairs.length)];
+  const topics = ["music", "gaming", "science", "nature", "funny", "news", "art", "space", "cooking", "history"];
+  const randomQuery = topics[Math.floor(Math.random() * topics.length)];
   const ytHost = 'https://' + 'www' + '.' + 'googleapis' + '.' + 'com';
 
   const ytUrl = new URL('/youtube/v3/search', ytHost);
   ytUrl.searchParams.set('part', 'snippet');
   ytUrl.searchParams.set('type', 'video');
-  ytUrl.searchParams.set('videoEmbeddable', 'true');
-  ytUrl.searchParams.set('maxResults', '50');
+  ytUrl.searchParams.set('maxResults', '25');
   ytUrl.searchParams.set('q', randomQuery);
   ytUrl.searchParams.set('key', apiKey);
 
@@ -43,8 +35,7 @@ async function getRandomYouTubeVideo() {
     const data = await res.json();
 
     if (data.error) {
-      console.error("YouTube API Error:", data.error.message);
-      return { id: "dQw4w9WgXcQ", title: "Fallback Video (API Error)" };
+      return { id: "dQw4w9WgXcQ", title: "API ERROR: " + data.error.message };
     }
 
     if (data.items && data.items.length > 0) {
@@ -54,11 +45,11 @@ async function getRandomYouTubeVideo() {
         title: randomVideo.snippet.title
       };
     }
-  } catch (err) {
-    console.error("Network error:", err.message);
-  }
 
-  return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
+    return { id: "dQw4w9WgXcQ", title: "EMPTY ITEMS: " + JSON.stringify(data).slice(0, 100) };
+  } catch (err) {
+    return { id: "dQw4w9WgXcQ", title: "FETCH ERROR: " + err.message };
+  }
 }
 
 async function getRandomWord() {
