@@ -97,7 +97,7 @@ async function getRandomYouTubeVideo() {
 
   const topics = [
     "music", "gaming", "science", "nature", "funny", "news", "art", "space", 
-    "cooking", "history", "geometry dash", "chess", "ai", "drama", "kid books", 
+    "cooking", "history", "geometry dash", "ai", "drama", "kid books", 
     "autobiography", "animation", "spongebob", "meme", "movie review", "coding", 
     "horror", "car", "political", "christian", "sports", "math"
   ];
