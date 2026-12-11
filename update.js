@@ -16,35 +16,44 @@ const towns = [
 async function getRandomYouTubeVideo() {
   const apiKey = process.env.YOUTUBE_API_KEY;
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let randomQuery = '';
-  for (let i = 0; i < 3; i++) {
-    randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
 
-  const ytUrl = new URL('/youtube/v3/search', 'https://googleapis.com');
-  ytUrl.searchParams.set('part', 'snippet');
-  ytUrl.searchParams.set('type', 'video');
-  ytUrl.searchParams.set('videoEmbeddable', 'true');
-  ytUrl.searchParams.set('maxResults', '15');
-  ytUrl.searchParams.set('q', randomQuery);
-  ytUrl.searchParams.set('key', apiKey);
-
-  try {
-    const res = await fetch(ytUrl.toString());
-    const data = await res.json();
-
-    if (!data.items || data.items.length === 0) {
-      return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    let randomQuery = '';
+    for (let i = 0; i < 3; i++) {
+      randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
     }
 
-    const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
-    return {
-      id: randomVideo.id.videoId,
-      title: randomVideo.snippet.title
-    };
-  } catch (err) {
-    return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
+    const ytUrl = new URL('/youtube/v3/search', 'https://googleapis.com');
+    ytUrl.searchParams.set('part', 'snippet');
+    ytUrl.searchParams.set('type', 'video');
+    ytUrl.searchParams.set('videoEmbeddable', 'true');
+    ytUrl.searchParams.set('maxResults', '15');
+    ytUrl.searchParams.set('q', randomQuery);
+    ytUrl.searchParams.set('key', apiKey);
+
+    try {
+      const res = await fetch(ytUrl.toString());
+      const data = await res.json();
+
+      if (data.error) {
+        console.error(`Attempt ${attempt} YouTube API Error:`, data.error.message);
+        break; // Stop retrying if the API key itself is invalid or out of quota
+      }
+
+      if (data.items && data.items.length > 0) {
+        const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
+        return {
+          id: randomVideo.id.videoId,
+          title: randomVideo.snippet.title
+        };
+      }
+      console.log(`Attempt ${attempt} ("${randomQuery}") returned 0 videos, retrying...`);
+    } catch (err) {
+      console.error(`Attempt ${attempt} network error:`, err.message);
+    }
   }
+
+  return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
 }
 
 async function getRandomWord() {
