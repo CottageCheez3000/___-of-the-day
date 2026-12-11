@@ -16,47 +16,46 @@ const towns = [
 async function getRandomYouTubeVideo() {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {
-    console.error("ERROR: YOUTUBE_API_KEY secret is missing or empty!");
     return { id: "dQw4w9WgXcQ", title: "Fallback Video (Missing API Key)" };
   }
 
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  // Common 2-letter pairs that always match millions of videos
+  const pairs = [
+    "th", "he", "in", "er", "an", "re", "on", "at", "en", "nd",
+    "ti", "es", "or", "te", "of", "ed", "is", "it", "al", "ar",
+    "st", "to", "nt", "ng", "se", "ha", "as", "ou", "io", "le",
+    "ve", "co", "me", "de", "hi", "ri", "ro", "ic", "ne", "ea",
+    "ra", "ce", "li", "ch", "ll", "be", "ma", "si", "om", "ur"
+  ];
+  const randomQuery = pairs[Math.floor(Math.random() * pairs.length)];
   const ytHost = 'https://' + 'www' + '.' + 'googleapis' + '.' + 'com';
 
-  for (let attempt = 1; attempt <= 5; attempt++) {
-    let randomQuery = '';
-    for (let i = 0; i < 3; i++) {
-      randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
+  const ytUrl = new URL('/youtube/v3/search', ytHost);
+  ytUrl.searchParams.set('part', 'snippet');
+  ytUrl.searchParams.set('type', 'video');
+  ytUrl.searchParams.set('videoEmbeddable', 'true');
+  ytUrl.searchParams.set('maxResults', '50');
+  ytUrl.searchParams.set('q', randomQuery);
+  ytUrl.searchParams.set('key', apiKey);
+
+  try {
+    const res = await fetch(ytUrl.toString());
+    const data = await res.json();
+
+    if (data.error) {
+      console.error("YouTube API Error:", data.error.message);
+      return { id: "dQw4w9WgXcQ", title: "Fallback Video (API Error)" };
     }
 
-    const ytUrl = new URL('/youtube/v3/search', ytHost);
-    ytUrl.searchParams.set('part', 'snippet');
-    ytUrl.searchParams.set('type', 'video');
-    ytUrl.searchParams.set('videoEmbeddable', 'true');
-    ytUrl.searchParams.set('maxResults', '15');
-    ytUrl.searchParams.set('q', randomQuery);
-    ytUrl.searchParams.set('key', apiKey);
-
-    try {
-      const res = await fetch(ytUrl.toString());
-      const data = await res.json();
-
-      if (data.error) {
-        console.error(`YouTube API Error:`, data.error.message);
-        return { id: "dQw4w9WgXcQ", title: "Fallback Video (API Error)" };
-      }
-
-      if (data.items && data.items.length > 0) {
-        const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
-        return {
-          id: randomVideo.id.videoId,
-          title: randomVideo.snippet.title
-        };
-      }
-      console.log(`Attempt ${attempt} ("${randomQuery}") returned 0 videos, retrying...`);
-    } catch (err) {
-      console.error(`Attempt ${attempt} network error:`, err.message);
+    if (data.items && data.items.length > 0) {
+      const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
+      return {
+        id: randomVideo.id.videoId,
+        title: randomVideo.snippet.title
+      };
     }
+  } catch (err) {
+    console.error("Network error:", err.message);
   }
 
   return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
