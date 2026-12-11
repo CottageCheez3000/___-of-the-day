@@ -19,7 +19,7 @@ async function getRandomYouTubeVideo() {
     return { id: "dQw4w9WgXcQ", title: "ERROR: YOUTUBE_API_KEY secret is empty" };
   }
 
-  const topics = ["music", "gaming", "science", "nature", "funny", "news", "art", "space", "cooking", "history"];
+  const topics = ["music", "gaming", "science", "nature", "funny", "news", "art", "space", "cooking", "history", "geometrydash", "chess", "ai", "drama", "kidbooks", "autobiography", "animation", "spongebob", "meme", "moviereview", "coding", "horror", "car", "political", "christian", "sports", "math"];
   const randomQuery = topics[Math.floor(Math.random() * topics.length)];
   const ytHost = 'https://' + 'www' + '.' + 'googleapis' + '.' + 'com';
 
