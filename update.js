@@ -21,35 +21,40 @@ async function getRandomYouTubeVideo() {
     randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
   }
 
-  const endpoint = 'https://googleapis.com';
-  const params = new URLSearchParams({
-    part: 'snippet',
-    type: 'video',
-    videoEmbeddable: 'true',
-    maxResults: '15',
-    q: randomQuery,
-    key: apiKey
-  });
+  const ytUrl = new URL('/youtube/v3/search', 'https://googleapis.com');
+  ytUrl.searchParams.set('part', 'snippet');
+  ytUrl.searchParams.set('type', 'video');
+  ytUrl.searchParams.set('videoEmbeddable', 'true');
+  ytUrl.searchParams.set('maxResults', '15');
+  ytUrl.searchParams.set('q', randomQuery);
+  ytUrl.searchParams.set('key', apiKey);
 
-  const res = await fetch(`${endpoint}?${params.toString()}`);
-  const data = await res.json();
+  try {
+    const res = await fetch(ytUrl.toString());
+    const data = await res.json();
 
-  if (!data.items || data.items.length === 0) {
+    if (!data.items || data.items.length === 0) {
+      return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
+    }
+
+    const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
+    return {
+      id: randomVideo.id.videoId,
+      title: randomVideo.snippet.title
+    };
+  } catch (err) {
     return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
   }
-
-  const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
-  return {
-    id: randomVideo.id.videoId,
-    title: randomVideo.snippet.title
-  };
 }
 
 async function getRandomWord() {
   try {
-    const res = await fetch('https://herokuapp.com');
+    const wordUrl = new URL('/word', 'https://herokuapp.com');
+    const res = await fetch(wordUrl.toString());
     const [word] = await res.json();
-    const defRes = await fetch(`https://dictionaryapi.dev{word}`);
+
+    const defUrl = new URL('/api/v2/entries/en/' + word, 'https://dictionaryapi.dev');
+    const defRes = await fetch(defUrl.toString());
     const defData = await defRes.json();
     const definition = defData[0]?.meanings[0]?.definitions[0]?.definition || "A mysterious word with no definition found today.";
     return { word, definition };
