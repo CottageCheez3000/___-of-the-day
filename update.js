@@ -97,19 +97,58 @@ async function getRandomYouTubeVideo() {
 
   const topics = [
     "music", "gaming", "science", "nature", "funny", "news", "art", "space", 
-    "cooking", "history", "geometry dash", "ai", "drama", "kid books", 
+    "cooking", "history", "geometry dash", "chess", "ai", "drama", "kid books", 
     "autobiography", "animation", "spongebob", "meme", "movie review", "coding", 
     "horror", "car", "political", "christian", "sports", "math"
   ];
+
+  // Add any words you want to automatically skip
+  const blockedWords = [
+    "nsfw", "18+", "nude", "naked", "uncensored", "explicit", 
+    "adult", "sexy", "erotic", "onlyfans", "lewd", "porn", "xxx"
+  ];
+
   const randomQuery = topics[Math.floor(Math.random() * topics.length)];
   const ytHost = 'https://' + 'www' + '.' + 'googleapis' + '.' + 'com';
 
   const ytUrl = new URL('/youtube/v3/search', ytHost);
   ytUrl.searchParams.set('part', 'snippet');
   ytUrl.searchParams.set('type', 'video');
+  ytUrl.searchParams.set('safeSearch', 'strict'); // Enforces YouTube Restricted Mode
   ytUrl.searchParams.set('maxResults', '25');
   ytUrl.searchParams.set('q', randomQuery);
   ytUrl.searchParams.set('key', apiKey);
+
+  try {
+    const res = await fetch(ytUrl.toString());
+    const data = await res.json();
+
+    if (data.error) {
+      return { id: "dQw4w9WgXcQ", title: "API ERROR: " + data.error.message };
+    }
+
+    if (data.items && data.items.length > 0) {
+      // Filter out any videos containing blocked words in the title or description
+      const cleanVideos = data.items.filter(item => {
+        const text = (item.snippet.title + " " + item.snippet.description).toLowerCase();
+        return !blockedWords.some(word => text.includes(word));
+      });
+
+      if (cleanVideos.length > 0) {
+        const randomVideo = cleanVideos[Math.floor(Math.random() * cleanVideos.length)];
+        return {
+          id: randomVideo.id.videoId,
+          title: randomVideo.snippet.title
+        };
+      }
+    }
+
+    return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
+  } catch (err) {
+    return { id: "dQw4w9WgXcQ", title: "FETCH ERROR: " + err.message };
+  }
+}
+
 
   try {
     const res = await fetch(ytUrl.toString());
