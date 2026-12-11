@@ -15,7 +15,13 @@ const towns = [
 
 async function getRandomYouTubeVideo() {
   const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) {
+    console.error("ERROR: YOUTUBE_API_KEY secret is missing or empty!");
+    return { id: "dQw4w9WgXcQ", title: "Fallback Video (Missing API Key)" };
+  }
+
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const ytHost = 'https://' + 'www' + '.' + 'googleapis' + '.' + 'com';
 
   for (let attempt = 1; attempt <= 5; attempt++) {
     let randomQuery = '';
@@ -23,7 +29,7 @@ async function getRandomYouTubeVideo() {
       randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
     }
 
-    const ytUrl = new URL('/youtube/v3/search', 'https://' + 'https://googleapis.com');
+    const ytUrl = new URL('/youtube/v3/search', ytHost);
     ytUrl.searchParams.set('part', 'snippet');
     ytUrl.searchParams.set('type', 'video');
     ytUrl.searchParams.set('videoEmbeddable', 'true');
@@ -36,8 +42,8 @@ async function getRandomYouTubeVideo() {
       const data = await res.json();
 
       if (data.error) {
-        console.error(`Attempt ${attempt} YouTube API Error:`, data.error.message);
-        break; // Stop retrying if the API key itself is invalid or out of quota
+        console.error(`YouTube API Error:`, data.error.message);
+        return { id: "dQw4w9WgXcQ", title: "Fallback Video (API Error)" };
       }
 
       if (data.items && data.items.length > 0) {
@@ -58,11 +64,13 @@ async function getRandomYouTubeVideo() {
 
 async function getRandomWord() {
   try {
-    const wordUrl = new URL('/word', 'https://' + 'https://herokuapp.com');
+    const wordHost = 'https://' + 'random-word-api' + '.' + 'herokuapp' + '.' + 'com';
+    const wordUrl = new URL('/word', wordHost);
     const res = await fetch(wordUrl.toString());
     const [word] = await res.json();
 
-    const defUrl = new URL('/api/v2/entries/en/' + word, 'https://' + 'api.dictionaryapi.dev');
+    const defHost = 'https://' + 'api' + '.' + 'dictionaryapi' + '.' + 'dev';
+    const defUrl = new URL('/api/v2/entries/en/' + word, defHost);
     const defRes = await fetch(defUrl.toString());
     const defData = await defRes.json();
     const definition = defData[0]?.meanings[0]?.definitions[0]?.definition || "A mysterious word with no definition found today.";
