@@ -15,19 +15,27 @@ const towns = [
 
 async function getRandomYouTubeVideo() {
   const apiKey = process.env.YOUTUBE_API_KEY;
-  // Generate a random 3-character string (e.g., "x4b") to discover random videos
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let randomQuery = '';
   for (let i = 0; i < 3; i++) {
     randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
   }
 
-  const url = `https://googleapis.com{randomQuery}&key=${apiKey}`;
-  const res = await fetch(url);
+  const endpoint = 'https://googleapis.com';
+  const params = new URLSearchParams({
+    part: 'snippet',
+    type: 'video',
+    videoEmbeddable: 'true',
+    maxResults: '15',
+    q: randomQuery,
+    key: apiKey
+  });
+
+  const res = await fetch(`${endpoint}?${params.toString()}`);
   const data = await res.json();
 
   if (!data.items || data.items.length === 0) {
-    return { id: "dQw4w9WgXcQ", title: "Fallback Video" }; // Safety fallback
+    return { id: "dQw4w9WgXcQ", title: "Fallback Video" };
   }
 
   const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
@@ -41,7 +49,6 @@ async function getRandomWord() {
   try {
     const res = await fetch('https://herokuapp.com');
     const [word] = await res.json();
-    // Fetch definition from free dictionary API
     const defRes = await fetch(`https://dictionaryapi.dev{word}`);
     const defData = await defRes.json();
     const definition = defData[0]?.meanings[0]?.definitions[0]?.definition || "A mysterious word with no definition found today.";
@@ -57,7 +64,6 @@ async function run() {
   const metal = metals[Math.floor(Math.random() * metals.length)];
   const town = towns[Math.floor(Math.random() * towns.length)];
   
-  // Generate random GPS coordinates
   const lat = (Math.random() * 180 - 90).toFixed(4);
   const lng = (Math.random() * 360 - 180).toFixed(4);
 
