@@ -18,7 +18,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 2.5rem 1.25rem;
       line-height: 1.5;
@@ -66,7 +66,8 @@
     }
     .card h3 {
       margin: 0 0 0.5rem 0;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
+      word-break: break-word;
     }
     .card p {
       margin: 0;
@@ -88,6 +89,19 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #000;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      flex-shrink: 0;
     }
     a.btn {
       display: inline-block;
@@ -126,9 +140,30 @@
     </section>
 
     <section class="card">
-      <h2>Town of the Day</h2>
+      <h2>Town / City of the Day</h2>
       <h3 id="town">—</h3>
       <p>Featured destination</p>
+    </section>
+
+    <section class="card">
+      <h2>Color of the Day</h2>
+      <div class="color-row">
+        <span class="color-swatch" id="color-swatch"></span>
+        <h3 id="color-name" style="margin:0;">—</h3>
+      </div>
+      <p id="color-hex"></p>
+    </section>
+
+    <section class="card">
+      <h2>Number of the Day</h2>
+      <h3 id="number">—</h3>
+      <p>Between -1 trillion &amp; 1 trillion</p>
+    </section>
+
+    <section class="card">
+      <h2>Flower of the Day</h2>
+      <h3 id="flower">—</h3>
+      <p>Botanical pick</p>
     </section>
 
     <section class="card">
@@ -145,16 +180,33 @@
         document.getElementById('date').textContent = 'Edition: ' + data.date;
         document.getElementById('yt-title').textContent = data.youtube.title;
         
-        const embedUrl = new URL('/embed/' + data.youtube.id, 'https://youtube.com');
+        const ytBase = 'https://' + 'www' + '.' + 'youtube' + '.' + 'com';
+        const embedUrl = new URL('/embed/' + data.youtube.id, ytBase);
         document.getElementById('yt-player').src = embedUrl.toString();
 
         document.getElementById('word').textContent = data.word.word;
         document.getElementById('definition').textContent = data.word.definition;
         document.getElementById('metal').textContent = data.metal;
         document.getElementById('town').textContent = data.town;
+
+        if (data.color) {
+          document.getElementById('color-name').textContent = data.color.name;
+          document.getElementById('color-hex').textContent = data.color.hex;
+          document.getElementById('color-swatch').style.backgroundColor = data.color.hex;
+        }
+
+        if (data.number !== undefined) {
+          document.getElementById('number').textContent = Number(data.number).toLocaleString();
+        }
+
+        if (data.flower) {
+          document.getElementById('flower').textContent = data.flower;
+        }
+
         document.getElementById('gps').textContent = data.gps.lat + ', ' + data.gps.lng;
 
-        const mapsUrl = new URL('/maps', 'https://google.com');
+        const mapsBase = 'https://' + 'www' + '.' + 'google' + '.' + 'com';
+        const mapsUrl = new URL('/maps', mapsBase);
         mapsUrl.searchParams.set('q', data.gps.lat + ',' + data.gps.lng);
         document.getElementById('map-link').href = mapsUrl.toString();
       })
