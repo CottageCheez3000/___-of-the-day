@@ -23,7 +23,7 @@ async function getRandomYouTubeVideo() {
       randomQuery += chars.charAt(Math.floor(Math.random() * chars.length));
     }
 
-    const ytUrl = new URL('/youtube/v3/search', 'https://googleapis.com');
+    const ytUrl = new URL('/youtube/v3/search', 'https://' + 'https://googleapis.com');
     ytUrl.searchParams.set('part', 'snippet');
     ytUrl.searchParams.set('type', 'video');
     ytUrl.searchParams.set('videoEmbeddable', 'true');
@@ -58,11 +58,11 @@ async function getRandomYouTubeVideo() {
 
 async function getRandomWord() {
   try {
-    const wordUrl = new URL('/word', 'https://herokuapp.com');
+    const wordUrl = new URL('/word', 'https://' + 'https://herokuapp.com');
     const res = await fetch(wordUrl.toString());
     const [word] = await res.json();
 
-    const defUrl = new URL('/api/v2/entries/en/' + word, 'https://dictionaryapi.dev');
+    const defUrl = new URL('/api/v2/entries/en/' + word, 'https://' + 'api.dictionaryapi.dev');
     const defRes = await fetch(defUrl.toString());
     const defData = await defRes.json();
     const definition = defData[0]?.meanings[0]?.definitions[0]?.definition || "A mysterious word with no definition found today.";
