@@ -5,64 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>___ of the Day</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #111; color: #f5f5f5; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-    h1 { text-align: center; margin-bottom: 0.2rem; }
-    .date { text-align: center; color: #888; margin-bottom: 2rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
-    .card { background: #1e1e1e; padding: 1.5rem; border-radius: 12px; border: 1px solid #333; }
-    .card h2 { margin-top: 0; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #4ea8de; }
-    .video-card { grid-column: 1 / -1; }
-    iframe { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; border: none; }
-    a { color: #4ea8de; }
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+      line-height: 1.5;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 0.5rem 0;
+      letter-spacing: -0.02em;
+    }
+    .date-badge {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .card h2 {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .card h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.5rem;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .video-card {
+      grid-column: 1 / -1;
+    }
+    .video-title {
+      font-size: 1.15rem !important;
+      color: var(--text) !important;
+      margin-bottom: 1rem !important;
+      font-weight: 600;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    a.btn {
+      display: inline-block;
+      margin-top: 0.75rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    a.btn:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <h1>Daily Randomizer</h1>
-  <p class="date" id="date">Loading today's picks...</p>
+  <header>
+    <h1>___ of the Day</h1>
+    <div class="date-badge" id="date">Loading today's picks...</div>
+  </header>
 
-  <div class="grid">
-    <div class="card video-card">
+  <main class="grid">
+    <section class="card video-card">
       <h2>YouTube Video of the Day</h2>
-      <p id="yt-title"></p>
+      <p class="video-title" id="yt-title">Loading video...</p>
       <iframe id="yt-player" allowfullscreen></iframe>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
       <h2>Word of the Day</h2>
-      <h3 id="word"></h3>
+      <h3 id="word">—</h3>
       <p id="definition"></p>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
       <h2>Metal of the Day</h2>
-      <h3 id="metal"></h3>
-    </div>
+      <h3 id="metal">—</h3>
+      <p>Periodic table element</p>
+    </section>
 
-    <div class="card">
+    <section class="card">
       <h2>Town of the Day</h2>
-      <h3 id="town"></h3>
-    </div>
+      <h3 id="town">—</h3>
+      <p>Featured destination</p>
+    </section>
 
-    <div class="card">
+    <section class="card">
       <h2>GPS Coordinates of the Day</h2>
-      <h3 id="gps"></h3>
-      <a id="map-link" target="_blank">View on Google Maps →</a>
-    </div>
-  </div>
+      <h3 id="gps">—</h3>
+      <a class="btn" id="map-link" target="_blank" rel="noopener">Explore on Google Maps →</a>
+    </section>
+  </main>
 
   <script>
     fetch('./daily-picks.json')
       .then(res => res.json())
       .then(data => {
-        document.getElementById('date').textContent = `Picks for ${data.date}`;
+        document.getElementById('date').textContent = 'Edition: ' + data.date;
         document.getElementById('yt-title').textContent = data.youtube.title;
-        document.getElementById('yt-player').src = `https://youtube.com{data.youtube.id}`;
+        
+        const embedUrl = new URL('/embed/' + data.youtube.id, 'https://youtube.com');
+        document.getElementById('yt-player').src = embedUrl.toString();
+
         document.getElementById('word').textContent = data.word.word;
         document.getElementById('definition').textContent = data.word.definition;
         document.getElementById('metal').textContent = data.metal;
         document.getElementById('town').textContent = data.town;
-        document.getElementById('gps').textContent = `${data.gps.lat}, ${data.gps.lng}`;
-        document.getElementById('map-link').href = `https://google.com{data.gps.lat},${data.gps.lng}`;
+        document.getElementById('gps').textContent = data.gps.lat + ', ' + data.gps.lng;
+
+        const mapsUrl = new URL('/maps', 'https://google.com');
+        mapsUrl.searchParams.set('q', data.gps.lat + ',' + data.gps.lng);
+        document.getElementById('map-link').href = mapsUrl.toString();
+      })
+      .catch(err => {
+        document.getElementById('date').textContent = 'Error loading daily-picks.json';
       });
   </script>
 </body>
